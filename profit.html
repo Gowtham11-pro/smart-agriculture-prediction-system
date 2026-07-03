@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profit Forecasting — Smart Agri</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">🌿</div>
+    <div class="nav-brand-name">Smart Agri <small>Prediction System</small></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+    <li><a href="expense.html"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+    <li><a href="market.html"><i class="fa-solid fa-chart-line"></i> Market</a></li>
+    <li><a href="revenue.html"><i class="fa-solid fa-coins"></i> Revenue</a></li>
+    <li><a href="profit.html" class="active"><i class="fa-solid fa-piggy-bank"></i> Profit</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar">F</div>
+      <span id="nav-user-name">Farmer</span>
+    </div>
+    <button class="btn-logout" onclick="Auth.logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+  </div>
+</nav>
+
+<div class="page-body">
+
+  <div class="feature-header" style="animation: fadeUp 0.35s ease both;">
+    <a href="dashboard.html" class="back-btn"><i class="fa-solid fa-chevron-left"></i></a>
+    <div>
+      <div class="feature-page-title">📊 Profit Forecasting</div>
+      <div class="feature-page-sub">Calculate your net profit or loss for the season.</div>
+    </div>
+  </div>
+
+  <div class="feature-layout" style="animation: fadeUp 0.4s ease both;">
+
+    <!-- Input Form -->
+    <div class="form-card">
+      <h3><i class="fa-solid fa-arrow-trend-up" style="color:var(--green-500)"></i>&nbsp; Season Summary</h3>
+      <form id="profit-form">
+        <div class="fg">
+          <label>Total Revenue (₹)</label>
+          <input type="number" id="total-revenue" placeholder="e.g. 105000" min="0" step="100" required />
+        </div>
+        <div class="fg">
+          <label>Total Expense (₹)</label>
+          <input type="number" id="total-expense" placeholder="e.g. 16000" min="0" step="100" required />
+        </div>
+
+        <!-- Quick links -->
+        <div style="background:var(--green-50); border:1px solid var(--green-100); border-radius:var(--radius-sm); padding:10px 12px; font-size:0.8rem; color:var(--slate-500); margin-bottom:1.1rem;">
+          <i class="fa-solid fa-link" style="color:var(--green-500)"></i>&nbsp;
+          Get values from:
+          <a href="revenue.html" style="color:var(--green-600); font-weight:600;">Revenue page</a>
+          &nbsp;&amp;&nbsp;
+          <a href="expense.html" style="color:var(--green-600); font-weight:600;">Expense page</a>
+        </div>
+
+        <button type="submit" class="btn-calculate">
+          <i class="fa-solid fa-piggy-bank"></i> Calculate Profit
+        </button>
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div class="result-card">
+      <h3><i class="fa-solid fa-chart-simple" style="color:var(--green-500)"></i>&nbsp; Profit Summary</h3>
+
+      <div id="result-empty" class="result-empty">
+        <i class="fa-solid fa-scale-unbalanced-flip"></i>
+        <p>Enter your revenue and expenses<br>then click <strong>Calculate Profit</strong></p>
+      </div>
+
+      <div id="result-content" style="display:none;">
+        <div class="metric-row">
+          <span class="metric-label">Total Revenue</span>
+          <span class="metric-val profit" id="res-revenue">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Total Expenses</span>
+          <span class="metric-val loss" id="res-expenses">—</span>
+        </div>
+        <div class="metric-row" style="border-color:var(--green-400);">
+          <span class="metric-label">Net Profit / Loss</span>
+          <span class="metric-val highlight" id="res-profit">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Profit Margin</span>
+          <span class="metric-val" id="res-margin">—</span>
+        </div>
+        <div>
+          <span id="profit-badge" class="rec-badge rec-profit">
+            <i class="fa-solid fa-arrow-trend-up"></i> Calculating...
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">🌾 Smart Agriculture Prediction System &nbsp;|&nbsp; Final Year Project</footer>
+</div>
+
+<script src="script.js"></script>
+<script>initProfitPage();</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Forecasting — Smart Agri</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">🌿</div>
+    <div class="nav-brand-name">Smart Agri <small>Prediction System</small></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+    <li><a href="expense.html" class="active"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+    <li><a href="market.html"><i class="fa-solid fa-chart-line"></i> Market</a></li>
+    <li><a href="revenue.html"><i class="fa-solid fa-coins"></i> Revenue</a></li>
+    <li><a href="profit.html"><i class="fa-solid fa-piggy-bank"></i> Profit</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar">F</div>
+      <span id="nav-user-name">Farmer</span>
+    </div>
+    <button class="btn-logout" onclick="Auth.logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+  </div>
+</nav>
+
+<div class="page-body">
+
+  <!-- Page header -->
+  <div class="feature-header" style="animation: fadeUp 0.35s ease both;">
+    <a href="dashboard.html" class="back-btn"><i class="fa-solid fa-chevron-left"></i></a>
+    <div>
+      <div class="feature-page-title">💸 Expense Forecasting</div>
+      <div class="feature-page-sub">Enter your farming costs to estimate total and future expenses.</div>
+    </div>
+  </div>
+
+  <!-- Layout -->
+  <div class="feature-layout" style="animation: fadeUp 0.4s ease both;">
+
+    <!-- Input Form -->
+    <div class="form-card">
+      <h3><i class="fa-solid fa-pen-to-square" style="color:var(--amber-500)"></i>&nbsp; Enter Costs</h3>
+      <form id="expense-form">
+        <div class="fg">
+          <label>Fertilizer Cost (₹)</label>
+          <input type="number" id="fertilizer" placeholder="e.g. 5000" min="0" step="10" required />
+        </div>
+        <div class="fg">
+          <label>Labor Cost (₹)</label>
+          <input type="number" id="labor" placeholder="e.g. 8000" min="0" step="10" required />
+        </div>
+        <div class="fg">
+          <label>Seed Cost (₹)</label>
+          <input type="number" id="seed" placeholder="e.g. 3000" min="0" step="10" required />
+        </div>
+        <button type="submit" class="btn-calculate">
+          <i class="fa-solid fa-calculator"></i> Calculate Expenses
+        </button>
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div class="result-card">
+      <h3><i class="fa-solid fa-chart-pie" style="color:var(--green-500)"></i>&nbsp; Results</h3>
+
+      <!-- Empty state -->
+      <div id="result-empty" class="result-empty">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        <p>Fill in the form and click<br><strong>Calculate Expenses</strong></p>
+      </div>
+
+      <!-- Result rows (hidden initially) -->
+      <div id="result-content" style="display:none;">
+        <div class="metric-row">
+          <span class="metric-label">Fertilizer</span>
+          <span class="metric-val" id="res-fertilizer">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Labor</span>
+          <span class="metric-val" id="res-labor">—</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Seed</span>
+          <span class="metric-val" id="res-seed">—</span>
+        </div>
+        <div class="metric-row" style="border-color: var(--amber-400);">
+          <span class="metric-label">Total Current Expense</span>
+          <span class="metric-val highlight" id="res-total">—</span>
+        </div>
+        <div class="metric-row" style="border-color: var(--green-400);">
+          <span class="metric-label">Forecasted Future Expense</span>
+          <span class="metric-val" id="res-future">—</span>
+        </div>
+        <div style="font-size:0.78rem; color:var(--slate-500); padding:0 0.2rem;">
+          <i class="fa-solid fa-circle-info"></i>&nbsp;
+          Estimated increase: <strong id="res-increase">—</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">🌾 Smart Agriculture Prediction System &nbsp;|&nbsp; Final Year Project</footer>
+</div>
+
+<script src="script.js"></script>
+<script>initExpensePage();</script>
+</body>
+</html>

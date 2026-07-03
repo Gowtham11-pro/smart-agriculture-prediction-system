@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Smart Agriculture Prediction System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --green-50:  #f0fdf4;
+      --green-100: #dcfce7;
+      --green-200: #bbf7d0;
+      --green-400: #4ade80;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-800: #166534;
+      --slate-50:  #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --amber-50:  #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --red-50:    #fef2f2;
+      --red-100:   #fee2e2;
+      --red-400:   #f87171;
+      --red-500:   #ef4444;
+      --red-600:   #dc2626;
+      --radius-xl: 28px;
+      --shadow-xl: 0 24px 60px rgba(0,0,0,.18), 0 8px 20px rgba(0,0,0,.10);
+    }
+
+    /* Spoilage Trigger Button Layout Adjustment */
+    .spoilage-card-wrap {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .spoilage-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-700));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .spoilage-trigger-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    .spoilage-trigger-btn svg { flex-shrink: 0; }
+
+    #spoilage-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    #spoilage-overlay.open { opacity: 1; pointer-events: all; }
+
+    .spoilage-modal {
+      background: #fff;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      width: min(520px, 94vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 36px 36px 32px;
+      transform: translateY(28px) scale(.97);
+      transition: transform .28s cubic-bezier(.34,1.4,.64,1);
+      scrollbar-width: thin;
+      scrollbar-color: var(--slate-200) transparent;
+    }
+    #spoilage-overlay.open .spoilage-modal { transform: translateY(0) scale(1); }
+
+    .spoilage-modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+    .spoilage-modal-title { display: flex; align-items: center; gap: 12px; }
+    .spoilage-icon-wrap {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--green-50);
+      border: 1.5px solid var(--green-200); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .spoilage-icon-wrap svg { color: var(--green-600); }
+    .spoilage-modal-title h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--slate-800); line-height: 1.25; margin: 0 0 3px; }
+    .spoilage-modal-title p { font-family: 'DM Sans', sans-serif; font-size: .8rem; color: var(--slate-500); margin: 0; }
+    .spoilage-close-btn {
+      background: var(--slate-100); border: none; width: 34px; height: 34px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--slate-500); transition: background .15s, color .15s; flex-shrink: 0; margin-top: 2px;
+    }
+    .spoilage-close-btn:hover { background: var(--red-100); color: var(--red-500); }
+
+    .spoilage-form { display: flex; flex-direction: column; gap: 20px; }
+    .form-field-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-field-group label { font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 600; color: var(--slate-600); letter-spacing: .03em; text-transform: uppercase; }
+    .form-field-group select, .form-field-group input[type="number"] {
+      font-family: 'DM Sans', sans-serif; font-size: .95rem; color: var(--slate-700); background: var(--slate-50);
+      border: 1.5px solid var(--slate-200); border-radius: var(--radius-md); padding: 11px 14px; width: 100%; outline: none; transition: border-color .18s, box-shadow .18s; appearance: none; -webkit-appearance: none;
+    }
+    .form-field-group select:focus, .form-field-group input[type="number"]:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,197,94,.12); }
+    .select-wrapper { position: relative; }
+    .select-wrapper::after {
+      content: ''; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 0; height: 0;
+      border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--slate-400); pointer-events: none;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field-hint { font-family: 'DM Sans', sans-serif; font-size: .75rem; color: var(--slate-400); margin-top: 2px; }
+
+    .spoilage-predict-btn {
+      width: 100%; padding: 13px; background: linear-gradient(135deg, var(--green-600), var(--green-700)); color: #fff;
+      border: none; border-radius: var(--radius-md); font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity .18s, transform .18s, box-shadow .18s; box-shadow: 0 4px 14px rgba(22,163,74,.35);
+    }
+    .spoilage-predict-btn:hover { opacity: .92; transform: translateY(-1px); }
+    .spoilage-predict-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .btn-spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+    .spoilage-predict-btn.loading .btn-spinner { display: block; }
+    .spoilage-predict-btn.loading .btn-label { display: none; }
+
+    #spoilage-results { margin-top: 24px; display: none; flex-direction: column; gap: 14px; animation: fadeSlideUp .3s ease; }
+    #spoilage-results.visible { display: flex; }
+    .result-divider { height: 1px; background: var(--slate-100); margin: 4px 0; }
+    .result-header { font-family: 'DM Sans', sans-serif; font-size: .78rem; font-weight: 700; color: var(--slate-400); letter-spacing: .06em; text-transform: uppercase; }
+    .metric-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--green-50); border: 1.5px solid var(--green-100); border-radius: var(--radius-md); gap: 12px; }
+    .metric-row.warning-row { background: var(--amber-50); border-color: var(--amber-100); }
+    .metric-row.danger-row { background: var(--red-50); border-color: var(--red-100); }
+    .metric-label { font-family: 'DM Sans', sans-serif; font-size: .82rem; font-weight: 600; color: var(--slate-600); display: flex; align-items: center; gap: 7px; }
+    .metric-value { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--green-700); white-space: nowrap; }
+    .metric-value.warning { color: var(--amber-600); }
+    .metric-value.danger  { color: var(--red-600); }
+
+    .risk-warning-card { border-radius: var(--radius-md); padding: 14px 18px; display: flex; gap: 12px; align-items: flex-start; }
+    .risk-warning-card.safe    { background: var(--green-50); border: 1.5px solid var(--green-200); }
+    .risk-warning-card.warning { background: var(--amber-50); border: 1.5px solid var(--amber-100); }
+    .risk-warning-card.danger  { background: var(--red-50);   border: 1.5px solid var(--red-100); }
+    .risk-icon { flex-shrink: 0; margin-top: 2px; }
+    .risk-text-block { flex: 1; }
+    .risk-label { font-family: 'DM Sans', sans-serif; font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 4px; }
+    .risk-label.safe    { color: var(--green-700); }
+    .risk-label.warning { color: var(--amber-600); }
+    .risk-label.danger  { color: var(--red-600); }
+    .risk-detail { font-family: 'DM Sans', sans-serif; font-size: .875rem; color: var(--slate-700); line-height: 1.55; }
+
+    .storage-tips { background: var(--slate-50); border: 1.5px solid var(--slate-100); border-radius: var(--radius-md); padding: 14px 18px; }
+    .tips-header { font-family: 'DM Sans', sans-serif; font-size: .78rem; font-weight: 700; color: var(--slate-500); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .tips-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    .tips-list li { font-family: 'DM Sans', sans-serif; font-size: .85rem; color: var(--slate-600); display: flex; gap: 8px; line-height: 1.5; }
+    .tips-list li::before { content: '→'; color: var(--green-500); font-weight: 700; flex-shrink: 0; }
+
+    /* FLOATING CHATBOT WIDGET */
+    #chat-widget { position: fixed; bottom: 28px; right: 28px; z-index: 1200; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; font-family: 'DM Sans', sans-serif; }
+    #chat-toggle-btn { width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, var(--green-600), var(--green-700)); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(22,163,74,.45); transition: transform .22s cubic-bezier(.34,1.4,.64,1), box-shadow .2s; position: relative; flex-shrink: 0; }
+    #chat-toggle-btn:hover { transform: scale(1.08); box-shadow: 0 10px 30px rgba(22,163,74,.55); }
+    
+    #chat-toggle-btn .icon-chat, #chat-toggle-btn .icon-close { position: absolute; transition: opacity .2s, transform .25s cubic-bezier(.34,1.4,.64,1); }
+    #chat-toggle-btn .icon-close { opacity: 0; transform: rotate(-90deg) scale(.6); }
+    #chat-widget.open #chat-toggle-btn .icon-chat { opacity: 0; transform: rotate(90deg) scale(.6); }
+    #chat-widget.open #chat-toggle-btn .icon-close { opacity: 1; transform: rotate(0) scale(1); }
+    
+    #chat-badge { position: absolute; top: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%; background: var(--red-500); color: #fff; font-size: .65rem; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; display: none; }
+    
+    #chat-panel { width: 360px; max-width: calc(100vw - 56px); background: #fff; border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); display: flex; flex-direction: column; overflow: hidden; height: 480px; transform-origin: bottom right; transform: scale(.85) translateY(20px); opacity: 0; pointer-events: none; transition: transform .28s cubic-bezier(.34,1.4,.64,1), opacity .22s ease; }
+    #chat-widget.open #chat-panel { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+    
+    .chat-header { background: linear-gradient(135deg, var(--green-700), var(--green-600)); padding: 16px 18px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .chat-avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chat-header-info { flex: 1; }
+    .chat-header-info h3 { font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 700; color: #fff; margin: 0 0 2px; }
+    .chat-header-info p { font-size: .75rem; color: rgba(255,255,255,.75); margin: 0; display: flex; align-items: center; gap: 5px; }
+    .online-dot { width: 7px; height: 7px; border-radius: 50%; background: #86efac; display: inline-block; animation: pulse-dot 2s ease infinite; }
+    .chat-header-actions { display: flex; gap: 6px; }
+    .chat-header-btn { background: rgba(255,255,255,.15); border: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; transition: background .15s; }
+    .chat-header-btn:hover { background: rgba(255,255,255,.25); }
+    
+    #chat-messages { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+    .chat-suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+    .chat-chip { background: var(--green-50); border: 1.5px solid var(--green-200); border-radius: 99px; padding: 5px 12px; font-size: .78rem; font-weight: 600; color: var(--green-700); cursor: pointer; transition: background .15s, transform .12s; white-space: nowrap; }
+    .chat-chip:hover { background: var(--green-100); transform: translateY(-1px); }
+    
+    .chat-msg { display: flex; gap: 9px; align-items: flex-end; animation: fadeSlideUp .2s ease; max-width: 85%; }
+    .chat-msg.bot { align-self: flex-start; }
+    .chat-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-msg.bot .msg-avatar  { background: var(--green-100); }
+    .chat-msg.user .msg-avatar { background: var(--green-600); }
+    .msg-avatar { width: 26px; height: 26px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .msg-bubble { padding: 10px 14px; border-radius: 18px; font-size: .875rem; line-height: 1.55; word-break: break-word; }
+    .chat-msg.bot .msg-bubble { background: var(--slate-100); color: var(--slate-700); border-bottom-left-radius: 4px; }
+    .chat-msg.user .msg-bubble { background: var(--green-600); color: #fff; border-bottom-right-radius: 4px; }
+    
+    .typing-indicator { display: flex; gap: 5px; align-items: center; padding: 12px 14px; }
+    .typing-indicator span { width: 7px; height: 7px; border-radius: 50%; background: var(--slate-400); animation: typingBounce .9s ease infinite; }
+    .typing-indicator span:nth-child(2) { animation-delay: .15s; }
+    .typing-indicator span:nth-child(3) { animation-delay: .30s; }
+    .msg-time { font-size: .68rem; color: var(--slate-400); margin-top: 3px; text-align: right; }
+    .chat-msg.bot .msg-time { text-align: left; }
+    
+    .chat-input-area { padding: 12px 14px; border-top: 1px solid var(--slate-100); display: flex; align-items: center; gap: 10px; flex-shrink: 0; background: #fff; }
+    #chat-input { flex: 1; background: var(--slate-50); border: 1.5px solid var(--slate-200); border-radius: 99px; padding: 9px 16px; font-family: 'DM Sans', sans-serif; font-size: .875rem; color: var(--slate-700); outline: none; transition: border-color .18s, box-shadow .18s; }
+    #chat-input:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,197,94,.1); }
+    #chat-send-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--green-600); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s, transform .15s; }
+    #chat-send-btn:hover { background: var(--green-700); transform: scale(1.05); }
+    #chat-send-btn:disabled { background: var(--slate-300); cursor: not-allowed; transform: none; }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes typingBounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <div class="nav-brand-icon">🌿</div>
+    <div class="nav-brand-name">
+      Smart Agri
+      <small>Prediction System</small>
+    </div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="dashboard.html" class="active"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+    <li><a href="expense.html"><i class="fa-solid fa-receipt"></i> Expenses</a></li>
+    <li><a href="market.html"><i class="fa-solid fa-chart-line"></i> Market</a></li>
+    <li><a href="revenue.html"><i class="fa-solid fa-coins"></i> Revenue</a></li>
+    <li><a href="profit.html"><i class="fa-solid fa-piggy-bank"></i> Profit</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-avatar">F</div>
+      <span id="nav-user-name">Farmer</span>
+    </div>
+    <button class="btn-logout" onclick="Auth.logout()">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+  </div>
+</nav>
+
+<div class="page-body">
+
+  <div class="dashboard-hero" style="animation: fadeUp 0.4s ease both;">
+    <h1>Good day, <span id="hero-name">Farmer</span> 👋</h1>
+    <p>Use the tools below to forecast expenses, predict prices, and plan your harvest season.</p>
+    <div id="server-status-bar" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;
+      padding:6px 14px;border-radius:99px;font-size:.8rem;font-family:'DM Sans',sans-serif;
+      background:var(--slate-100);color:var(--slate-500);border:1px solid var(--slate-200);">
+      <span id="server-status-dot" style="width:8px;height:8px;border-radius:50%;background:var(--slate-300);flex-shrink:0"></span>
+      <span id="server-status-text">Checking Flask server…</span>
+    </div>
+  </div>
+
+  <p class="section-title">Core Features</p>
+  <div class="cards-grid">
+
+    <a href="expense.html" class="feature-card">
+      <div class="card-icon-wrap icon-amber">💸</div>
+      <div class="card-title-text">Expense Forecasting</div>
+      <p class="card-desc">Enter fertilizer, labor, and seed costs to calculate total expenses and project future costs.</p>
+      <span class="card-arrow">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+
+    <a href="market.html" class="feature-card">
+      <div class="card-icon-wrap icon-green">📈</div>
+      <div class="card-title-text">Market Price Prediction</div>
+      <p class="card-desc">Predict future crop prices based on current market rate, crop type, and season.</p>
+      <span class="card-arrow">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+
+    <a href="revenue.html" class="feature-card">
+      <div class="card-icon-wrap icon-teal">🪙</div>
+      <div class="card-title-text">Revenue Calculation</div>
+      <p class="card-desc">Quickly calculate total revenue from your harvest yield and market price per kilogram.</p>
+      <span class="card-arrow">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+
+    <a href="profit.html" class="feature-card">
+      <div class="card-icon-wrap icon-slate">📊</div>
+      <div class="card-title-text">Profit Forecasting</div>
+      <p class="card-desc">Find out your net profit or loss by comparing total revenue against total expenses.</p>
+      <span class="card-arrow">Open tool <i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+
+    <div class="spoilage-card-wrap">
+      <button class="spoilage-trigger-btn" id="spoilage-open-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 1 0 10 10"/>
+          <path d="M16 2v6h6"/><path d="M12 12l4-4"/>
+          <circle cx="12" cy="12" r="1"/>
+        </svg>
+        &nbsp;Launch Spoilage Predictor
+      </button>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">
+    🌾 Smart Agriculture Prediction System &nbsp;|&nbsp; Final Year Project &nbsp;|&nbsp; Built with HTML, CSS &amp; JavaScript
+  </footer>
+
+</div><div id="spoilage-overlay" role="dialog" aria-modal="true" aria-labelledby="spoilage-modal-heading">
+  <div class="spoilage-modal">
+    <div class="spoilage-modal-header">
+      <div class="spoilage-modal-title">
+        <div class="spoilage-icon-wrap">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10"/><path d="M16 2v6h6"/>
+            <path d="M12 12l4-4"/><circle cx="12" cy="12" r="1"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="spoilage-modal-heading">Smart Spoilage Predictor</h2>
+          <p>Post-Harvest Food Engineering Module</p>
+        </div>
+      </div>
+      <button class="spoilage-close-btn" id="spoilage-close-btn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="spoilage-form" id="spoilage-form" autocomplete="off" novalidate>
+      <div class="form-field-group">
+        <label for="sp-crop">Crop Type</label>
+        <div class="select-wrapper">
+          <select id="sp-crop" name="crop" required>
+            <option value="" disabled selected>— Select a crop —</option>
+            <option value="Wheat">Wheat</option>
+            <option value="Maize">Maize</option>
+            <option value="Soyabean">Soyabean</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Groundnut">Groundnut</option>
+            <option value="Banana">Banana</option>
+            <option value="Green Chilli">Green Chilli</option>
+            <option value="Tomato">Tomato</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field-group">
+          <label for="sp-temp">Temperature (°C)</label>
+          <input type="number" id="sp-temp" name="temperature" min="-5" max="60" step="0.5" placeholder="e.g. 25" required />
+          <span class="field-hint">Ideal: 10–25 °C for most crops</span>
+        </div>
+        <div class="form-field-group">
+          <label for="sp-humidity">Relative Humidity (%)</label>
+          <input type="number" id="sp-humidity" name="humidity" min="0" max="100" step="1" placeholder="e.g. 65" required />
+          <span class="field-hint">Ideal: 50–70 % RH for dry crops</span>
+        </div>
+      </div>
+
+      <button class="spoilage-predict-btn" id="spoilage-predict-btn" type="submit">
+        <div class="btn-spinner"></div>
+        <span class="btn-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;vertical-align:middle">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Predict Shelf Life
+        </span>
+      </button>
+    </form>
+
+    <div id="spoilage-results">
+      <div class="result-divider"></div>
+      <div class="result-header">Prediction Results</div>
+      <div class="metric-row" id="sp-shelf-row">
+        <div class="metric-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Estimated Shelf Life
+        </div>
+        <div class="metric-value" id="sp-shelf-value">—</div>
+      </div>
+
+      <div class="metric-row" id="sp-condition-row">
+        <div class="metric-label">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          Storage Condition Score
+        </div>
+        <div class="metric-value" id="sp-condition-value">—</div>
+      </div>
+
+      <div class="risk-warning-card safe" id="sp-risk-card">
+        <div class="risk-icon" id="sp-risk-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <div class="risk-text-block">
+          <div class="risk-label safe" id="sp-risk-level">Safe Storage</div>
+          <div class="risk-detail" id="sp-risk-detail">Loading assessment…</div>
+        </div>
+      </div>
+
+      <div class="storage-tips" id="sp-tips-block">
+        <div class="tips-header">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Recommended Actions
+        </div>
+        <ul class="tips-list" id="sp-tips-list"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="chat-widget">
+  <div id="chat-panel" role="complementary" aria-label="Farmer Help Chatbot">
+    <div class="chat-header">
+      <div class="chat-avatar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a8 8 0 0 1 8 8c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 8-8z"/><circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <div class="chat-header-info">
+        <h3>Krishi Mitra AI</h3>
+        <p><span class="online-dot"></span> Agricultural Knowledge Assistant</p>
+      </div>
+      <div class="chat-header-actions">
+        <button class="chat-header-btn" id="chat-clear-btn" title="Clear chat" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+        </button>
+        <button class="chat-header-btn" id="chat-minimize-btn" title="Minimize" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="chat-messages" aria-live="polite" aria-label="Chat messages"></div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Ask about crops, storage, pests…" maxlength="300" autocomplete="off" aria-label="Type your message" />
+      <button id="chat-send-btn" type="button" aria-label="Send message">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <button id="chat-toggle-btn" type="button" aria-label="Toggle chat">
+    <span id="chat-badge"></span>
+    <svg class="icon-chat" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+  </button>
+</div>
+
+<script src="script.js"></script>
+<script src="agri_modules.js"></script>
+<script>
+  // ── Server reachability check ─────────────────────────────────
+  (function checkServer() {
+    const dot  = document.getElementById("server-status-dot");
+    const text = document.getElementById("server-status-text");
+    const bar  = document.getElementById("server-status-bar");
+    if (!dot || !text) return;
+
+    fetch("http://127.0.0.1:5000/", { method: "GET" })
+      .then(function(r) {
+        if (r.ok) {
+          dot.style.background  = "#22c55e";
+          text.textContent      = "Flask server online — AI features ready";
+          bar.style.color       = "var(--green-700)";
+          bar.style.background  = "var(--green-50)";
+          bar.style.borderColor = "var(--green-200)";
+        } else {
+          dot.style.background = "#f59e0b";
+          text.textContent     = "Server responded with error " + r.status;
+        }
+      })
+      .catch(function() {
+        dot.style.background  = "#ef4444";
+        text.textContent      = "Flask server offline — run: python app.py";
+        bar.style.color       = "var(--red-600)";
+        bar.style.background  = "var(--red-50)";
+        bar.style.borderColor = "var(--red-100)";
+      });
+  })();
+</script> 
+
+<script>
+  initDashboard();
+  const user = Auth.getUser();
+  if (user) document.getElementById('hero-name').textContent = user.displayName;
+</script>
+</body>
+</html>
